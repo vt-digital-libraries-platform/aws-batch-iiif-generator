@@ -3,6 +3,7 @@ import urllib.parse
 import boto3
 import argparse
 import os
+import re
 import sys
 import time
 
@@ -58,16 +59,26 @@ def lambda_handler(event, context):
 
         envlist = createEnvList(content["environment"])
 
+        # Tag the job so all jobs of one run of the task generator, and the S3
+        # folder they came from, can be found and timed together. Job files
+        # made before runId existed have no run-id tag.
+        tags = {"deposit-key": tagValue(inputFileName)}
+        runId = content.get("runId")
+        if runId:
+            tags["run-id"] = tagValue(runId)
+
         submitJobResponse = batch.submit_job(
             jobName=jobName,
             jobQueue=jobQueue,
             jobDefinition=jobDefinition,
             containerOverrides={"command": command, "environment": envlist},
+            tags=tags,
         )
 
         jobId = submitJobResponse["jobId"]
         print(
-            "Submitted job [%s - %s] to the job queue [%s]" % (jobName, jobId, jobQueue)
+            "Submitted job [%s - %s] to the job queue [%s] with tags %s"
+            % (jobName, jobId, jobQueue, tags)
         )
 
         spinner = 0
@@ -148,6 +159,12 @@ def getLogStream(logGroupName, jobName, jobId):
 def nowInMillis():
     endTime = long(total_seconds(datetime.utcnow() - datetime(1970, 1, 1))) * 1000
     return endTime
+
+
+def tagValue(value):
+    """Make value a valid AWS tag value, so tagging can't fail the submit:
+    letters, digits, spaces and _ . : / = + - @, at most 256 characters."""
+    return re.sub(r"[^\w .:/=+\-@]", "_", str(value))[:256]
 
 
 def createEnvList(content):
