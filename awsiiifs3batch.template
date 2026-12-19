@@ -210,7 +210,7 @@ Resources:
       Description: Python Function Handler that would be triggered BY s3 events TO
         the aws batch
       Handler: index.lambda_handler
-      Runtime: python3.9
+      Runtime: python3.14
       MemorySize: 128
       Timeout: 30
       Role:
