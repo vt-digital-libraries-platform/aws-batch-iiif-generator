@@ -219,7 +219,7 @@ Resources:
         - Arn
       Code:
         S3Bucket: vtlib-cf-template
-        S3Key: dev/lambda-scripts/aws-batch-iiif-generator/20240118/e8d3b3d262ee42e5b3986d95645528ca
+        S3Key: dev/lambda-scripts/aws-batch-iiif-generator/20240118/0ad5fce89ded2b13c9435e8fcda754ad
   BatchProcessRepository:
     Type: AWS::ECR::Repository
     Properties:
